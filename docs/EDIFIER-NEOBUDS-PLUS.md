@@ -2,6 +2,11 @@
 
 Status: **discovery only / no Edifier device support yet**. The upstream Soundcore and OnePlus drivers and `main` branch are unchanged. The goal is one Android APK providing daily controls across supported devices, with no guessed writes or firmware operations.
 
+## Progress
+
+- Baseline: upstream QuickBuds installed; successful initial operation reported on the Soundcore and OnePlus targets. Individual feature-by-feature results are not yet recorded.
+- Edifier: capture and transport identification pending. Prioritize battery and ANC, off and transparency modes before EQ.
+
 ## Acceptance criteria
 
 | Milestone | Exit condition |
