@@ -4,6 +4,7 @@
 #![recursion_limit = "256"]
 pub mod cmd;
 pub mod driver;
+pub mod edifier;
 pub mod feature_sync;
 mod json;
 pub mod model;
