@@ -85,7 +85,7 @@ pub extern "system" fn Java_com_spizganed_quickbuds_protocol_RustDriver_nativeDe
 ) -> jstring {
     let offered = text(&mut env, &offered).unwrap_or_default();
     let name = text(&mut env, &name).unwrap_or_default();
-    let id = catch_unwind(|| Brand::detect(&uuids(&offered), &name).map(|b| b.id().to_string())).ok().flatten();
+    let id = catch_unwind(|| Brand::detect_android(&uuids(&offered), &name).map(|b| b.id().to_string())).ok().flatten();
     out(&mut env, id)
 }
 

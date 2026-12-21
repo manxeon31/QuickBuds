@@ -1,4 +1,4 @@
-//! Experimental Edifier protocol discovery. No live device driver is registered.
-//! Framing implementation uses captured NeoBuds Plus requests; incoming response
-//! details, transport UUID and model-specific mode labels require validation.
+//! NeoBuds Plus (EDF200165) experimental Android driver.
+//! Only verified battery and noise-control operations are exposed.
 pub mod wire;
+pub mod driver;

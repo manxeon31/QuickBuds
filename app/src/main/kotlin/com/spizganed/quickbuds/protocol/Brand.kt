@@ -9,7 +9,8 @@ import com.spizganed.quickbuds.ui.ThemeRes
  */
 enum class Brand(val id: String) {
     OPPO("oppo"),
-    SOUNDCORE("soundcore");
+    SOUNDCORE("soundcore"),
+    EDIFIER("edifier");
 
     /** The service UUIDs of one connect to these buds, in order, from the ones the buds list ([offered]). */
     fun services(offered: List<String>): List<String> = RustDriver.services(id, offered)

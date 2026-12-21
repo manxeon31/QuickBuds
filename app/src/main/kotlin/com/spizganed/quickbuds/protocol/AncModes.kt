@@ -29,6 +29,7 @@ class AncModes private constructor(
         const val TRANSPARENCY = "Transparency"
         const val ADAPTIVE = "Adaptive"
         const val SMART = "ANC-Smart"
+        const val WIND_REDUCTION = "WindReduction"
         /** Low to high, then Smart (the firmware picks the level). */
         val LEVELS = listOf("ANC-Light", "ANC-Medium", "ANC-Deep", SMART)
         private const val NC = "ANC"
@@ -76,6 +77,10 @@ class AncModes private constructor(
             {"mode":10,"slot":11},{"mode":2,"slot":2,"variants":[{"mode":2,"slot":8}]},
             {"mode":1,"slot":0,"variants":[{"mode":1,"slot":3}]}]"""))
         private val NONE = AncModes(emptyMap())
+        private val NEOBUDS_PLUS = AncModes(linkedMapOf(
+            "ANC-Deep" to 1, "ANC-Medium" to 2, "ANC-Light" to 3,
+            TRANSPARENCY to 4, WIND_REDUCTION to 5, OFF to 6
+        ))
 
         @Volatile private var cached: Pair<String, AncModes>? = null
 
@@ -87,6 +92,7 @@ class AncModes private constructor(
          */
         fun of(context: Context): AncModes {
             // Soundcore: Off, Transparency and plain noise cancelling (one level), as the model has them.
+            if (Brand.last(context) == Brand.EDIFIER) return NEOBUDS_PLUS
             if (Soundcore.active(context)) return parse(JSONArray(Soundcore.ancModes(context)))
             val model = ModelCatalog.current(context) ?: return if (Capabilities.productId(context) == null) BUDS4 else NONE
             cached?.let { if (it.first == model.id) return it.second }

@@ -732,7 +732,7 @@ class BudsService : Service(), BudsConnectionManager.Listener {
     ) {
         svcLog("[SVC] Battery: L=$left C=$case R=$right " +
                 "(chg: $chargingLeft/$chargingCase/$chargingRight)")
-        val clear = clearMissingBattery(this)
+        val clear = clearMissingBattery(this) || manager?.isEdifierLink == true
         WidgetStateStore.update(this) { st ->
             if (left != null || clear) st.leftBattery = left ?: -1
             if (case != null || clear) st.caseBattery = case ?: -1

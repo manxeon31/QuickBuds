@@ -1169,6 +1169,7 @@ class BudsConnectionManager(private val context: Context) {
 
     /** The brand of the current or last link ([Brand.detect]). */
     @Volatile private var linkBrand = Brand.OPPO
+    val isEdifierLink: Boolean get() = linkBrand == Brand.EDIFIER
 
     /** The core drives every link: OPPO and Soundcore. Null only when its native library is missing. */
     private val rust: com.spizganed.quickbuds.protocol.RustDriver? get() = rustEngine

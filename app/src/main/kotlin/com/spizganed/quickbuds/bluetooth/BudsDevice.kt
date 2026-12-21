@@ -28,6 +28,7 @@ object BudsDevice {
         when (Brand.detect(uuids, device.name)) {
             Brand.OPPO -> true
             Brand.SOUNDCORE -> soundcoreModel(context, device.name)
+            Brand.EDIFIER -> true // core matches only NeoBuds Plus
             null -> ModelCatalog.all(context).any { it.name == device.name }
         }
     }.getOrDefault(false)

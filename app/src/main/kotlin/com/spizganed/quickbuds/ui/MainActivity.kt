@@ -30,6 +30,7 @@ import com.spizganed.quickbuds.bluetooth.BudsDevice
 import com.spizganed.quickbuds.bluetooth.BudsService
 import com.spizganed.quickbuds.bluetooth.PacketLogger
 import com.spizganed.quickbuds.protocol.AncModes
+import com.spizganed.quickbuds.protocol.Brand
 import com.spizganed.quickbuds.protocol.ModelCatalog
 import com.spizganed.quickbuds.protocol.Capabilities
 import com.spizganed.quickbuds.protocol.RowRules
@@ -770,6 +771,8 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
      */
     private fun buildAnc() {
         ancModes = AncModes.of(this)
+        levelsOpen = false
+        ancAwaitingPick = false
         ancSegments = ANC_SEGMENTS.filter { if (it.first == "ANC") ancModes.levels.isNotEmpty() else ancModes.supports(it.first) }
         ancView = AncSegmentedView(this, ancSegments.map { getString(it.second) }, ancSegments.map { it.third }).apply {
             onSegmentTapped = { onAncCircleTapped(ancSegments[it].first) }
@@ -822,6 +825,7 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
     private fun circleFor(mode: String): String = when (mode) {
         "Transparency" -> "Transparency"
         "Adaptive" -> "Adaptive"
+        AncModes.WIND_REDUCTION -> AncModes.WIND_REDUCTION
         "ANC-Light", "ANC-Medium", "ANC-Deep", AncModes.SMART -> "ANC"
         else -> "Off"
     }
@@ -853,6 +857,7 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
             // the log line reads circle=Transparency. Accept both spellings; do not
             // "tidy" this back to one of them.
             "Trans", "Transparency" -> selectAnc("Transparency")
+            AncModes.WIND_REDUCTION -> selectAnc(AncModes.WIND_REDUCTION)
             else -> PacketLogger.log("ANC TAP: unhandled circle='$circle' (no command sent)")
         }
     }
@@ -1267,7 +1272,7 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
 
     /** The model's name from the model list; its Bluetooth name if the list has no match. */
     private fun showModelName() {
-        deviceNameText.text = ModelCatalog.current(this)?.name ?: com.spizganed.quickbuds.protocol.Soundcore.name(this)
+        deviceNameText.text = if (Brand.last(this) == Brand.EDIFIER) "EDIFIER NeoBuds Plus" else ModelCatalog.current(this)?.name ?: com.spizganed.quickbuds.protocol.Soundcore.name(this)?.takeIf { soundcore() }
             ?: getSharedPreferences(ThemeRes.PREFS_NAME, MODE_PRIVATE).getString(ModelCatalog.KEY_DEVICE_NAME, null)
             ?: getString(R.string.default_device_name)
     }
@@ -1279,7 +1284,7 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
     /** Relays the rows only when what the buds support changed, not on every status poll. */
     private fun relayoutIfSupportChanged() {
         val rows = rowsOf(this)
-        val sig = rows.joinToString()
+        val sig = Brand.last(this).id + ":" + rows.joinToString()
         if (sig == supportSignature) return
         supportSignature = sig
         if (AncModes.of(this) !== ancModes) { buildAnc(); renderAnc(activeAncMode) }
@@ -1432,6 +1437,12 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
 
     // ==================== BudsConnectionManager.Listener ====================
 
+    override fun onReady() {
+        showModelName()
+        relayoutIfSupportChanged()
+        renderAnc(activeAncMode)
+    }
+
     override fun onConnected(connected: Boolean) {
         // The connection state is rendered from WidgetStateStore in renderWear
         // (header pill + setConnectedUi), so there is one source for it.
@@ -1462,7 +1473,8 @@ class MainActivity : Activity(), BudsConnectionManager.Listener {
             Triple("Off", R.string.anc_seg_off, R.drawable.ic_noise_off),
             Triple("ANC", R.string.anc_seg_anc, R.drawable.ic_mode_anc_medium),
             Triple("Adaptive", R.string.anc_seg_adapt, R.drawable.ic_adaptive),
-            Triple("Transparency", R.string.anc_seg_trans, R.drawable.ic_transparency)
+            Triple("Transparency", R.string.anc_seg_trans, R.drawable.ic_transparency),
+            Triple(AncModes.WIND_REDUCTION, R.string.row_wind_noise_title, R.drawable.ic_anc)
         )
 
         private const val KEY_ANC_LEVEL = "homeAncLevel"

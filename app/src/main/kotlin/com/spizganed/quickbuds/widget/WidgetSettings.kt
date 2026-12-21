@@ -29,7 +29,8 @@ object WidgetSettings {
         Mode("smart", AncModes.SMART, R.string.widget_mode_anc_smart, R.string.anc_mode_smart, R.drawable.ic_mode_anc_smart),
         Mode("trans", "Transparency", R.string.anc_seg_trans, R.string.anc_seg_trans, R.drawable.ic_mode_transparency),
         Mode("adapt", "Adaptive", R.string.anc_seg_adapt, R.string.anc_seg_adapt, R.drawable.ic_mode_adaptive),
-        Mode("off", "Off", R.string.anc_seg_off, R.string.anc_seg_off, R.drawable.ic_mode_off)
+        Mode("off", "Off", R.string.anc_seg_off, R.string.anc_seg_off, R.drawable.ic_mode_off),
+        Mode("windMode", AncModes.WIND_REDUCTION, R.string.row_wind_noise_title, R.string.row_wind_noise_title, R.drawable.ic_anc)
     )
     /**
      * How long a tap waits for a second one. Was: 200 ms; a real double tap often missed it (issue 26).
@@ -102,7 +103,7 @@ object WidgetSettings {
     private val PICKER = setOf("low", "med", "high", "smart")
 
     /** The Noise cycle screen's order, which is also the step order. */
-    val CYCLE_ORDER = listOf("off", "trans", "adapt", "low", "med", "high", "smart")
+    val CYCLE_ORDER = listOf("off", "trans", "adapt", "low", "med", "high", "smart", "windMode")
     private const val KEY_CYCLE = "noiseCycle"
 
     /** The cycle modes the connected buds have. */

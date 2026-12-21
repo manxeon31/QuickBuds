@@ -1,7 +1,5 @@
 //! Original sans-I/O framing implementation for the Edifier BES-style control link.
-//! Request frames are confirmed by NeoBuds Plus captures. Response framing and
-//! XOR are corroborated by published Edifier-family interoperability research;
-//! verify actual NeoBuds responses before enabling any live driver.
+//! Request and response frames are confirmed by NeoBuds Plus captures.
 
 const APP: u8 = 0xec;
 const XOR: u8 = 0xa5;
@@ -117,7 +115,7 @@ mod tests {
 
     #[test]
     fn captured_neobuds_noise_slot_and_six_values() {
-        // Numeric mode values only: the UI labels are awaiting owner confirmation.
+        // Numeric values confirmed by the owner's ordered capture.
         let cases = [(1, 0xa4, 0xb7), (2, 0xa7, 0xba), (3, 0xa6, 0xb9),
                      (4, 0xa1, 0xb4), (5, 0xa0, 0xb3), (6, 0xa3, 0xb6)];
         for (value, encrypted, crc) in cases {

@@ -52,10 +52,15 @@ pub enum Brand {
     Soundcore,
     /// Samsung Galaxy Buds: `samsung::driver`.
     Samsung,
+    /// Experimental Android-only Edifier NeoBuds Plus.
+    Edifier,
 }
 
 /// The OPPO control services. 079A first: the one Buds 4 answers. 1107 for other models.
 pub const OPPO_SERVICES: [u128; 2] = [0x0000079A_D102_11E1_9B23_00025B00A5A5, 0x00001107_D102_11E1_9B23_00025B00A5A5];
+
+/// NeoBuds Plus SDP service "edif", observed on RFCOMM server channel 18.
+pub const EDIFIER_SERVICE: u128 = 0xEDF00000_EDFE_DFED_FEDF_EDFEDFEDFEDF;
 
 /// Plain SPP: the Soundcore fallback, and the OPPO fallback for some realme buds (issue #49).
 pub const PLAIN_SPP: u128 = 0x00001101_0000_1000_8000_00805F9B34FB;
@@ -77,6 +82,7 @@ impl Brand {
             Brand::Oppo => Box::new(Watched::new(crate::oppo::driver::Driver::new(Default::default()))),
             Brand::Soundcore => Box::new(Watched::new(crate::soundcore::driver::Driver::new())),
             Brand::Samsung => Box::new(Watched::new(crate::samsung::driver::Driver::new())),
+            Brand::Edifier => Box::new(crate::edifier::driver::Driver::new()),
         }
     }
 
@@ -86,12 +92,13 @@ impl Brand {
             Brand::Oppo => "oppo",
             Brand::Soundcore => "soundcore",
             Brand::Samsung => "samsung",
+            Brand::Edifier => "edifier",
         }
     }
 
     /// The brand with this id: every brand that has a driver, also one that is not in [`ALL`](Self::ALL) yet.
     pub fn from_id(id: &str) -> Option<Brand> {
-        Self::ALL.into_iter().chain([Brand::Samsung]).find(|b| b.id() == id)
+        Self::ALL.into_iter().chain([Brand::Samsung, Brand::Edifier]).find(|b| b.id() == id)
     }
 
     /// This brand's control services in the system's cached service list.
@@ -100,6 +107,7 @@ impl Brand {
             Brand::Oppo => OPPO_SERVICES.contains(&u),
             Brand::Soundcore => is_soundcore_service(u),
             Brand::Samsung => u == SPP_NEW || u == SPP_LEGACY,
+            Brand::Edifier => u == EDIFIER_SERVICE,
         }
     }
 
@@ -109,6 +117,7 @@ impl Brand {
         match self {
             Brand::Oppo => false,
             Brand::Soundcore => prefix("soundcore"),
+            Brand::Edifier => crate::edifier::driver::matches_name(name),
             // Buds2 and later can carry a name of their own, so a name is a hint, not a proof.
             Brand::Samsung => {
                 name.to_ascii_lowercase().contains("galaxy buds")
@@ -121,6 +130,12 @@ impl Brand {
     /// the shell can still try OPPO, which has no name rule and some buds of which list no service.
     pub fn detect(services: &[u128], name: &str) -> Option<Brand> {
         Self::ALL.into_iter().find(|b| services.iter().any(|&u| b.owns(u)) || b.named(name))
+    }
+
+    /// Android's experimental model-specific detection. Keep the desktop brand list unchanged.
+    /// The Edifier UUID also occurs on other models, so the name must identify NeoBuds Plus.
+    pub fn detect_android(services: &[u128], name: &str) -> Option<Brand> {
+        Self::detect(services, name).or_else(|| Brand::Edifier.named(name).then_some(Brand::Edifier))
     }
 
     /// The services a connect tries, in order, from the ones the buds list (`offered`, empty when unknown).
@@ -139,6 +154,7 @@ impl Brand {
                 let own: Vec<u128> = offered.iter().copied().filter(|&u| self.owns(u)).collect();
                 if own.is_empty() { vec![PLAIN_SPP] } else { own }
             }
+            Brand::Edifier => vec![EDIFIER_SERVICE],
             Brand::Samsung => {
                 let pick = [SPP_NEW, SPP_LEGACY].into_iter().find(|u| offered.contains(u));
                 vec![pick.unwrap_or(PLAIN_SPP)]
@@ -287,6 +303,12 @@ mod tests {
         assert_eq!(Brand::detect(&[PLAIN_SPP], "realme Buds T100"), None);
         assert_eq!(Brand::from_id("soundcore"), Some(Brand::Soundcore));
         assert_eq!(Brand::from_id("sony"), None);
+        assert_eq!(Brand::detect_android(&[EDIFIER_SERVICE], "EDIFIER NeoBuds Plus"), Some(Brand::Edifier));
+        assert_eq!(Brand::detect_android(&[], "NeoBuds Plus"), Some(Brand::Edifier));
+        assert_eq!(Brand::detect_android(&[EDIFIER_SERVICE], "EDIFIER Other"), None);
+        assert_eq!(Brand::detect(&[EDIFIER_SERVICE], "EDIFIER NeoBuds Plus"), None);
+        assert_eq!(Brand::Edifier.services(&[]), vec![EDIFIER_SERVICE]);
+        assert_eq!(uuid_text(EDIFIER_SERVICE), "EDF00000-EDFE-DFED-FEDF-EDFEDFEDFEDF");
     }
 
     #[test]
